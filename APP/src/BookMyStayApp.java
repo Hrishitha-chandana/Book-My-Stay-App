@@ -2,66 +2,70 @@ import java.util.*;
 
 public class BookMyStayApp {
 
-    // -------- RESERVATION CLASS --------
-    static class Reservation {
-        String reservationId;
-        String guestName;
-        String roomType;
+    // -------- CUSTOM EXCEPTION --------
+    static class InvalidBookingException extends Exception {
+        public InvalidBookingException(String message) {
+            super(message);
+        }
+    }
 
-        Reservation(String reservationId, String guestName, String roomType) {
-            this.reservationId = reservationId;
-            this.guestName = guestName;
-            this.roomType = roomType;
+    // -------- VALID ROOM TYPES --------
+    static Set<String> validRooms = new HashSet<>(
+            Arrays.asList("Standard", "Deluxe", "Suite")
+    );
+
+    // -------- ROOM INVENTORY --------
+    static Map<String, Integer> inventory = new HashMap<>();
+
+    static {
+        inventory.put("Standard", 2);
+        inventory.put("Deluxe", 1);
+        inventory.put("Suite", 1);
+    }
+
+    // -------- VALIDATION METHOD --------
+    static void validateBooking(String roomType) throws InvalidBookingException {
+
+        // Validate room type
+        if (!validRooms.contains(roomType)) {
+            throw new InvalidBookingException("Invalid room type selected.");
         }
 
-        @Override
-        public String toString() {
-            return "Reservation ID: " + reservationId +
-                    ", Guest: " + guestName +
-                    ", Room: " + roomType;
+        // Validate availability
+        if (inventory.get(roomType) <= 0) {
+            throw new InvalidBookingException("No rooms available for " + roomType);
         }
     }
 
     public static void main(String[] args) {
 
         System.out.println("===================================");
-        System.out.println("UC8 - Booking History & Reporting");
+        System.out.println("UC9 - Error Handling & Validation");
         System.out.println("===================================\n");
 
-        // -------- BOOKING HISTORY (List) --------
-        List<Reservation> bookingHistory = new ArrayList<>();
+        String roomType = "Suite"; // try changing this to test
 
-        // Simulate confirmed bookings
-        bookingHistory.add(new Reservation("RES101", "Diya", "Deluxe"));
-        bookingHistory.add(new Reservation("RES102", "Rahul", "Suite"));
-        bookingHistory.add(new Reservation("RES103", "Ananya", "Standard"));
+        try {
+            System.out.println("Attempting booking for: " + roomType);
 
-        // -------- DISPLAY BOOKING HISTORY --------
-        System.out.println("Booking History (Chronological Order):\n");
+            // VALIDATE BEFORE PROCESSING
+            validateBooking(roomType);
 
-        for (Reservation r : bookingHistory) {
-            System.out.println(r);
+            // Update inventory (only if valid)
+            inventory.put(roomType, inventory.get(roomType) - 1);
+
+            System.out.println("Booking confirmed successfully!");
+
+        } catch (InvalidBookingException e) {
+            System.out.println("Error: " + e.getMessage());
         }
 
-        // -------- REPORT GENERATION --------
-        System.out.println("\n========= Booking Summary Report =========");
-
-        System.out.println("Total Bookings: " + bookingHistory.size());
-
-        // Count by room type
-        Map<String, Integer> roomCount = new HashMap<>();
-
-        for (Reservation r : bookingHistory) {
-            roomCount.put(r.roomType,
-                    roomCount.getOrDefault(r.roomType, 0) + 1);
-        }
-
-        System.out.println("\nRoom Type Distribution:");
-        for (Map.Entry<String, Integer> entry : roomCount.entrySet()) {
+        // Show remaining inventory
+        System.out.println("\nRemaining Inventory:");
+        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
             System.out.println(entry.getKey() + ": " + entry.getValue());
         }
 
-        System.out.println("\nReporting completed without modifying booking history.");
-        System.out.println("UC8 execution completed...");
+        System.out.println("\nSystem continues running safely...");
     }
 }
