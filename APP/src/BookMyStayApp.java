@@ -18,10 +18,10 @@ public class BookMyStayApp {
     // -------- INVENTORY --------
     static Map<String, Integer> inventory = new HashMap<>();
 
-    // -------- BOOKING HISTORY --------
+    // -------- BOOKINGS --------
     static Map<String, Reservation> bookings = new HashMap<>();
 
-    // -------- STACK FOR ROLLBACK --------
+    // -------- STACK (ROLLBACK) --------
     static Stack<String> releasedRooms = new Stack<>();
 
     static {
@@ -43,7 +43,7 @@ public class BookMyStayApp {
 
         System.out.println("Booking confirmed for: " + r1.reservationId);
 
-        // -------- CANCELLATION --------
+        // -------- CANCEL --------
         String cancelId = "RES101";
 
         if (!bookings.containsKey(cancelId)) {
@@ -52,25 +52,26 @@ public class BookMyStayApp {
 
             Reservation res = bookings.get(cancelId);
 
-            // Step 1: push room ID to stack (rollback tracking)
+            // Rollback tracking
             releasedRooms.push(res.roomId);
 
-            // Step 2: restore inventory
+            // Restore inventory
             inventory.put(res.roomType, inventory.get(res.roomType) + 1);
 
-            // Step 3: remove booking
+            // Remove booking
             bookings.remove(cancelId);
 
             System.out.println("\nBooking cancelled: " + cancelId);
             System.out.println("Room released: " + res.roomId);
         }
 
-        // -------- DISPLAY STATE --------
+        // Display inventory
         System.out.println("\nUpdated Inventory:");
         for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
             System.out.println(entry.getKey() + ": " + entry.getValue());
         }
 
+        // Show rollback stack
         System.out.println("\nRollback Stack (LIFO): " + releasedRooms);
 
         System.out.println("\nSystem state restored successfully.");
