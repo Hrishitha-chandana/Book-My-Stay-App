@@ -26,12 +26,12 @@ public class BookMyStayApp {
     // -------- VALIDATION METHOD --------
     static void validateBooking(String roomType) throws InvalidBookingException {
 
-        // Validate room type
+        // Check valid room type
         if (!validRooms.contains(roomType)) {
             throw new InvalidBookingException("Invalid room type selected.");
         }
 
-        // Validate availability
+        // Check availability
         if (inventory.get(roomType) <= 0) {
             throw new InvalidBookingException("No rooms available for " + roomType);
         }
@@ -43,15 +43,15 @@ public class BookMyStayApp {
         System.out.println("UC9 - Error Handling & Validation");
         System.out.println("===================================\n");
 
-        String roomType = "Suite"; // try changing this to test
+        String roomType = "Suite"; // change to test cases
 
         try {
             System.out.println("Attempting booking for: " + roomType);
 
-            // VALIDATE BEFORE PROCESSING
+            // VALIDATE FIRST (fail-fast)
             validateBooking(roomType);
 
-            // Update inventory (only if valid)
+            // Update inventory
             inventory.put(roomType, inventory.get(roomType) - 1);
 
             System.out.println("Booking confirmed successfully!");
@@ -60,7 +60,7 @@ public class BookMyStayApp {
             System.out.println("Error: " + e.getMessage());
         }
 
-        // Show remaining inventory
+        // Show inventory
         System.out.println("\nRemaining Inventory:");
         for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
             System.out.println(entry.getKey() + ": " + entry.getValue());
