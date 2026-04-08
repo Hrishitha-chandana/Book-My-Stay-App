@@ -2,78 +2,66 @@ import java.util.*;
 
 public class BookMyStayApp {
 
-    // -------- RESERVATION CLASS --------
-    static class Reservation {
-        String reservationId;
-        String roomType;
-        String roomId;
-
-        Reservation(String reservationId, String roomType, String roomId) {
-            this.reservationId = reservationId;
-            this.roomType = roomType;
-            this.roomId = roomId;
-        }
-    }
-
-    // -------- INVENTORY --------
+    // -------- SHARED INVENTORY --------
     static Map<String, Integer> inventory = new HashMap<>();
 
-    // -------- BOOKINGS --------
-    static Map<String, Reservation> bookings = new HashMap<>();
-
-    // -------- STACK (ROLLBACK) --------
-    static Stack<String> releasedRooms = new Stack<>();
+    // -------- SHARED BOOKING QUEUE --------
+    static Queue<String> bookingQueue = new LinkedList<>();
 
     static {
-        inventory.put("Standard", 1);
-        inventory.put("Deluxe", 1);
-        inventory.put("Suite", 1);
+        inventory.put("Deluxe", 2); // only 2 rooms
+    }
+
+    // -------- SYNCHRONIZED BOOKING METHOD --------
+    static synchronized void processBooking(String guestName) {
+
+        System.out.println(guestName + " is trying to book...");
+
+        int available = inventory.get("Deluxe");
+
+        if (available > 0) {
+            inventory.put("Deluxe", available - 1);
+            System.out.println("Booking confirmed for " + guestName);
+        } else {
+            System.out.println("No rooms available for " + guestName);
+        }
     }
 
     public static void main(String[] args) {
 
         System.out.println("===================================");
-        System.out.println("UC10 - Booking Cancellation & Rollback");
+        System.out.println("UC11 - Concurrent Booking Simulation");
         System.out.println("===================================\n");
 
-        // Simulate booking
-        Reservation r1 = new Reservation("RES101", "Deluxe", "D1");
-        bookings.put(r1.reservationId, r1);
-        inventory.put("Deluxe", inventory.get("Deluxe") - 1);
+        // Add booking requests
+        bookingQueue.add("Guest1");
+        bookingQueue.add("Guest2");
+        bookingQueue.add("Guest3");
 
-        System.out.println("Booking confirmed for: " + r1.reservationId);
+        // -------- MULTIPLE THREADS --------
+        List<Thread> threads = new ArrayList<>();
 
-        // -------- CANCEL --------
-        String cancelId = "RES101";
+        while (!bookingQueue.isEmpty()) {
+            String guest = bookingQueue.poll();
 
-        if (!bookings.containsKey(cancelId)) {
-            System.out.println("Error: Reservation does not exist.");
-        } else {
-
-            Reservation res = bookings.get(cancelId);
-
-            // Rollback tracking
-            releasedRooms.push(res.roomId);
-
-            // Restore inventory
-            inventory.put(res.roomType, inventory.get(res.roomType) + 1);
-
-            // Remove booking
-            bookings.remove(cancelId);
-
-            System.out.println("\nBooking cancelled: " + cancelId);
-            System.out.println("Room released: " + res.roomId);
+            Thread t = new Thread(() -> processBooking(guest));
+            threads.add(t);
+            t.start();
         }
 
-        // Display inventory
-        System.out.println("\nUpdated Inventory:");
-        for (Map.Entry<String, Integer> entry : inventory.entrySet()) {
-            System.out.println(entry.getKey() + ": " + entry.getValue());
+        // Wait for all threads to finish
+        for (Thread t : threads) {
+            try {
+                t.join();
+            } catch (InterruptedException e) {
+                System.out.println("Thread interrupted");
+            }
         }
 
-        // Show rollback stack
-        System.out.println("\nRollback Stack (LIFO): " + releasedRooms);
+        // Final inventory
+        System.out.println("\nFinal Inventory:");
+        System.out.println("Deluxe: " + inventory.get("Deluxe"));
 
-        System.out.println("\nSystem state restored successfully.");
+        System.out.println("\nSystem handled concurrent bookings safely.");
     }
 }
