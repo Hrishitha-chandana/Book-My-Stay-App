@@ -2,60 +2,66 @@ import java.util.*;
 
 public class BookMyStayApp {
 
-    // -------- SERVICE CLASS --------
-    static class Service {
-        String name;
-        double cost;
+    // -------- RESERVATION CLASS --------
+    static class Reservation {
+        String reservationId;
+        String guestName;
+        String roomType;
 
-        Service(String name, double cost) {
-            this.name = name;
-            this.cost = cost;
+        Reservation(String reservationId, String guestName, String roomType) {
+            this.reservationId = reservationId;
+            this.guestName = guestName;
+            this.roomType = roomType;
         }
 
         @Override
         public String toString() {
-            return name + " (₹" + cost + ")";
+            return "Reservation ID: " + reservationId +
+                    ", Guest: " + guestName +
+                    ", Room: " + roomType;
         }
     }
 
     public static void main(String[] args) {
 
         System.out.println("===================================");
-        System.out.println("UC7 - Add-On Service Selection");
+        System.out.println("UC8 - Booking History & Reporting");
         System.out.println("===================================\n");
 
-        // Reservation ID
-        String reservationId = "RES101";
+        // -------- BOOKING HISTORY (List) --------
+        List<Reservation> bookingHistory = new ArrayList<>();
 
-        // -------- MAP: Reservation → List of Services --------
-        Map<String, List<Service>> serviceMap = new HashMap<>();
+        // Simulate confirmed bookings
+        bookingHistory.add(new Reservation("RES101", "Diya", "Deluxe"));
+        bookingHistory.add(new Reservation("RES102", "Rahul", "Suite"));
+        bookingHistory.add(new Reservation("RES103", "Ananya", "Standard"));
 
-        // Create list of selected services
-        List<Service> selectedServices = new ArrayList<>();
+        // -------- DISPLAY BOOKING HISTORY --------
+        System.out.println("Booking History (Chronological Order):\n");
 
-        // Guest selects services
-        selectedServices.add(new Service("Breakfast", 500));
-        selectedServices.add(new Service("Airport Pickup", 1200));
-        selectedServices.add(new Service("Spa", 1500));
-
-        // Map services to reservation
-        serviceMap.put(reservationId, selectedServices);
-
-        // Display services
-        System.out.println("Reservation ID: " + reservationId);
-        System.out.println("Selected Add-On Services:");
-
-        double totalCost = 0;
-
-        for (Service s : serviceMap.get(reservationId)) {
-            System.out.println("- " + s);
-            totalCost += s.cost;
+        for (Reservation r : bookingHistory) {
+            System.out.println(r);
         }
 
-        // Display total cost
-        System.out.println("\nTotal Add-On Cost: ₹" + totalCost);
+        // -------- REPORT GENERATION --------
+        System.out.println("\n========= Booking Summary Report =========");
 
-        System.out.println("\nCore booking remains unchanged.");
-        System.out.println("UC7 execution completed...");
+        System.out.println("Total Bookings: " + bookingHistory.size());
+
+        // Count by room type
+        Map<String, Integer> roomCount = new HashMap<>();
+
+        for (Reservation r : bookingHistory) {
+            roomCount.put(r.roomType,
+                    roomCount.getOrDefault(r.roomType, 0) + 1);
+        }
+
+        System.out.println("\nRoom Type Distribution:");
+        for (Map.Entry<String, Integer> entry : roomCount.entrySet()) {
+            System.out.println(entry.getKey() + ": " + entry.getValue());
+        }
+
+        System.out.println("\nReporting completed without modifying booking history.");
+        System.out.println("UC8 execution completed...");
     }
 }
